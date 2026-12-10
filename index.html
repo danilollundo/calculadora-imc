@@ -17,10 +17,18 @@
       place-items: center;
       background: #eef4ff;
       color: #172033;
+      padding: 24px 0;
+    }
+
+    .contenido {
+      width: min(920px, calc(100% - 32px));
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 24px;
     }
 
     main {
-      width: min(420px, calc(100% - 32px));
       box-sizing: border-box;
       padding: 28px;
       border-radius: 16px;
@@ -28,9 +36,47 @@
       box-shadow: 0 12px 32px rgba(44, 73, 128, 0.15);
     }
 
-    h1 {
+    h1,
+    h2 {
       margin-top: 0;
       text-align: center;
+    }
+
+    .tabla-imc {
+      box-sizing: border-box;
+      padding: 28px;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 12px 32px rgba(44, 73, 128, 0.15);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e1e7f2;
+    }
+
+    th {
+      color: #34415b;
+      background: #f4f7fc;
+    }
+
+    tbody tr.is-active {
+      color: #173c99;
+      background: #e8efff;
+      font-weight: bold;
+    }
+
+    .nota-tabla {
+      margin-bottom: 0;
+      color: #536079;
+      font-size: 14px;
     }
 
     label {
@@ -79,30 +125,78 @@
       color: #a11d28;
       background: #fff0f1;
     }
+
+    @media (max-width: 700px) {
+      .contenido {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Calculadora de IMC</h1>
-    <form id="imc-form">
-      <label for="edad">Edad (años)</label>
-      <input id="edad" name="edad" type="number" min="20" max="120" step="1" required>
+  <div class="contenido">
+    <main>
+      <h1>Calculadora de IMC</h1>
+      <form id="imc-form">
+        <label for="edad">Edad (años)</label>
+        <input id="edad" name="edad" type="number" min="20" max="120" step="1" required>
 
-      <label for="peso">Peso (kg)</label>
-      <input id="peso" name="peso" type="number" min="0.1" step="0.1" required>
+        <label for="peso">Peso (kg)</label>
+        <input id="peso" name="peso" type="number" min="0.1" step="0.1" required>
 
-      <label for="talla">Talla (m)</label>
-      <input id="talla" name="talla" type="number" min="0.1" step="0.01" required>
+        <label for="talla">Talla (m)</label>
+        <input id="talla" name="talla" type="number" min="0.1" step="0.01" required>
 
-      <button type="submit">Calcular IMC</button>
-    </form>
+        <button type="submit">Calcular IMC</button>
+      </form>
 
-    <p id="resultado" aria-live="polite"></p>
-  </main>
+      <p id="resultado" aria-live="polite"></p>
+    </main>
+
+    <aside class="tabla-imc" aria-labelledby="titulo-tabla">
+      <h2 id="titulo-tabla">Rangos de IMC en adultos</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Categoría</th>
+            <th scope="col">IMC (kg/m²)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-categoria="Bajo peso">
+            <td>Bajo peso</td>
+            <td>Menor de 18.5</td>
+          </tr>
+          <tr data-categoria="Peso normal">
+            <td>Peso normal</td>
+            <td>18.5–24.9</td>
+          </tr>
+          <tr data-categoria="Sobrepeso">
+            <td>Sobrepeso</td>
+            <td>25.0–29.9</td>
+          </tr>
+          <tr data-categoria="Obesidad grado I">
+            <td>Obesidad grado I</td>
+            <td>30.0–34.9</td>
+          </tr>
+          <tr data-categoria="Obesidad grado II">
+            <td>Obesidad grado II</td>
+            <td>35.0–39.9</td>
+          </tr>
+          <tr data-categoria="Obesidad grado III">
+            <td>Obesidad grado III</td>
+            <td>40.0 o más</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="nota-tabla">Clasificación para adultos según los puntos de corte de la OMS.</p>
+    </aside>
+  </div>
 
   <script>
     const form = document.getElementById("imc-form");
     const resultado = document.getElementById("resultado");
+    const filasTabla = document.querySelectorAll(".tabla-imc tbody tr");
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -117,6 +211,7 @@
           peso <= 0 || talla <= 0 || edad < 20 || edad > 120) {
         resultado.textContent = "Ingrese datos válidos. La clasificación OMS adulta requiere al menos 20 años.";
         resultado.classList.add("error");
+        filasTabla.forEach((fila) => fila.classList.remove("is-active"));
         return;
       }
 
@@ -137,6 +232,9 @@
         categoria = "Obesidad grado III";
       }
 
+      filasTabla.forEach((fila) => {
+        fila.classList.toggle("is-active", fila.dataset.categoria === categoria);
+      });
       resultado.textContent = `Su IMC es ${imc.toFixed(2)} kg/m² — ${categoria}.`;
     });
   </script>
