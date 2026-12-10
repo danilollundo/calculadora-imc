@@ -86,6 +86,7 @@
     }
 
     input,
+    select,
     button {
       width: 100%;
       box-sizing: border-box;
@@ -94,7 +95,14 @@
       font-size: 16px;
     }
 
-    input {
+    .peso-campo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 105px;
+      gap: 8px;
+    }
+
+    input,
+    select {
       border: 1px solid #adb9d3;
     }
 
@@ -141,8 +149,14 @@
         <label for="edad">Edad (años)</label>
         <input id="edad" name="edad" type="number" min="20" max="120" step="1" required>
 
-        <label for="peso">Peso (kg)</label>
-        <input id="peso" name="peso" type="number" min="0.1" step="0.1" required>
+        <label for="peso">Peso</label>
+        <div class="peso-campo">
+          <input id="peso" name="peso" type="number" min="0.1" step="0.1" required>
+          <select id="unidad-peso" name="unidad-peso" aria-label="Unidad del peso">
+            <option value="kg">kg</option>
+            <option value="lb">lb</option>
+          </select>
+        </div>
 
         <label for="talla">Talla (m)</label>
         <input id="talla" name="talla" type="number" min="0.1" step="0.01" required>
@@ -201,7 +215,9 @@
     form.addEventListener("submit", (event) => {
       event.preventDefault();
 
-      const peso = Number(document.getElementById("peso").value);
+      const pesoIngresado = Number(document.getElementById("peso").value);
+      const unidadPeso = document.getElementById("unidad-peso").value;
+      const peso = unidadPeso === "lb" ? pesoIngresado * 0.45359237 : pesoIngresado;
       const talla = Number(document.getElementById("talla").value);
       const edad = Number(document.getElementById("edad").value);
 
