@@ -151,7 +151,7 @@
 
         <label for="peso">Peso</label>
         <div class="peso-campo">
-          <input id="peso" name="peso" type="number" min="0.1" step="0.01" required>
+          <input id="peso" name="peso" type="number" min="0.1" step="0.1" required>
           <select id="unidad-peso" name="unidad-peso" aria-label="Unidad del peso">
             <option value="kg">kg</option>
             <option value="lb">lb</option>
@@ -211,27 +211,12 @@
     const form = document.getElementById("imc-form");
     const resultado = document.getElementById("resultado");
     const filasTabla = document.querySelectorAll(".tabla-imc tbody tr");
-    const pesoInput = document.getElementById("peso");
-    const unidadPesoInput = document.getElementById("unidad-peso");
-    let unidadPesoAnterior = unidadPesoInput.value;
-
-    unidadPesoInput.addEventListener("change", () => {
-      const pesoActual = Number(pesoInput.value);
-
-      if (pesoInput.value && Number.isFinite(pesoActual) && pesoActual > 0) {
-        const pesoEnKg = unidadPesoAnterior === "lb" ? pesoActual * 0.45359237 : pesoActual;
-        const pesoConvertido = unidadPesoInput.value === "lb" ? pesoEnKg / 0.45359237 : pesoEnKg;
-        pesoInput.value = pesoConvertido.toFixed(2);
-      }
-
-      unidadPesoAnterior = unidadPesoInput.value;
-    });
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
 
-      const pesoIngresado = Number(pesoInput.value);
-      const unidadPeso = unidadPesoInput.value;
+      const pesoIngresado = Number(document.getElementById("peso").value);
+      const unidadPeso = document.getElementById("unidad-peso").value;
       const peso = unidadPeso === "lb" ? pesoIngresado * 0.45359237 : pesoIngresado;
       const talla = Number(document.getElementById("talla").value);
       const edad = Number(document.getElementById("edad").value);
